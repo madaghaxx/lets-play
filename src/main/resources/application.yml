@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+  ssl:
+    enabled: ${SSL_ENABLED:false}
+    key-store: ${SSL_KEY_STORE:}
+    key-store-password: ${SSL_KEY_STORE_PASSWORD:}
+    key-store-type: ${SSL_KEY_STORE_TYPE:PKCS12}
+
+spring:
+  application:
+    name: lets-play
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/lets_play_db}
+
+jwt:
+  secret: ${JWT_SECRET:VGhpc0lzQVNlY3VyZUxldHNQbGF5SldUU2VjcmV0S2V5VGhhdFNob3VsZEJlQmFzZTY0RW5jb2RlZA==}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+logging:
+  level:
+    org.springframework.security: INFO

@@ -1,0 +1,34 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: lets-play-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lets-play-api
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      MONGODB_URI: mongodb://mongo:27017/lets_play_db
+      JWT_SECRET: ${JWT_SECRET:-VGhpc0lzQVNlY3VyZUxldHNQbGF5SldUU2VjcmV0S2V5VGhhdFNob3VsZEJlQmFzZTY0RW5jb2RlZA==}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
