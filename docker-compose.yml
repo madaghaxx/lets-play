@@ -24,7 +24,7 @@ services:
     environment:
       PORT: 8080
       MONGODB_URI: mongodb://mongo:27017/lets_play_db
-      JWT_SECRET: ${JWT_SECRET:-VGhpc0lzQVNlY3VyZUxldHNQbGF5SldUU2VjcmV0S2V5VGhhdFNob3VsZEJlQmFzZTY0RW5jb2RlZA==}
+      JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
     ports:
       - "8080:8080"

@@ -29,10 +29,49 @@ Secure RESTful CRUD API built with Spring Boot and MongoDB.
 - MongoDB running locally or remotely
 - Docker (optional, for containerized run)
 
-### 2) Environment Variables
+### 2) Quick Setup (Recommended)
+
+Create your local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Generate a strong JWT secret:
+
+```bash
+openssl rand -base64 64
+```
+
+Open `.env` and set:
+
+- `JWT_SECRET=<paste-generated-secret>`
+- `MONGODB_URI=<your-mongo-uri>`
+
+If you run MongoDB locally, keep:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/lets_play_db
+```
+
+### 3) Environment Variables
+
+Create a local env file from the template:
+
+```bash
+cp .env.example .env
+```
+
+Generate a strong JWT secret (Base64):
+
+```bash
+openssl rand -base64 64
+```
+
+Set the generated value in `.env` as `JWT_SECRET`.
 
 - `MONGODB_URI` (default: `mongodb://localhost:27017/lets_play_db`)
-- `JWT_SECRET` (Base64-encoded secret)
+- `JWT_SECRET` (**required**, Base64-encoded secret)
 - `JWT_EXPIRATION_MS` (default: `3600000` = 1 hour)
 - `PORT` (default: `8080`)
 - `SSL_ENABLED` (default: `false`)
@@ -40,17 +79,21 @@ Secure RESTful CRUD API built with Spring Boot and MongoDB.
 - `SSL_KEY_STORE_PASSWORD`
 - `SSL_KEY_STORE_TYPE` (default: `PKCS12`)
 
-### 3) Start
+### 4) Start
 
 ```bash
 ./mvnw spring-boot:run
 ```
+
+Application URL: `http://localhost:8080`
 
 ## Run with Docker
 
 Start API + MongoDB:
 
 ```bash
+cp .env.example .env
+# set JWT_SECRET in .env first
 docker compose up --build
 ```
 
@@ -61,6 +104,33 @@ docker compose down
 ```
 
 The API is exposed on `http://localhost:8080`.
+
+## Quick API Test Flow
+
+### 1) Register
+
+```bash
+curl -X POST http://localhost:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test User","email":"test@example.com","password":"SecurePass123"}'
+```
+
+Copy `token` from the response.
+
+### 2) Create Product (Authenticated)
+
+```bash
+curl -X POST http://localhost:8080/products \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Keyboard","description":"Mechanical keyboard","price":79.99}'
+```
+
+### 3) Get Products (Public)
+
+```bash
+curl http://localhost:8080/products
+```
 
 ## Test
 
@@ -166,3 +236,4 @@ All errors are returned as JSON:
 - Password fields are never returned in API responses.
 - API is stateless with JWT bearer tokens.
 - Configure HTTPS at deployment/reverse-proxy layer for secure transport.
+- Never commit `.env` to GitHub; use `.env.example` for shared configuration.
